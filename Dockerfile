@@ -3,4 +3,18 @@ RUN apt update && apt install -y --no-install-recommends \
     build-essential \
     ffmpeg \
     && rm -rf /var/lib/apt/lists/*
-RUN python3.13 -m pip install py-tgcalls pyrogrammod tgcrypto -v
+
+#
+# ENV PYTHONUNBUFFERED=1
+#
+WORKDIR /app
+
+COPY requirements.txt .
+RUN python3.13 -m pip install -r requirements.txt
+
+# Копирование исходного кода
+COPY main.py .
+COPY app/ ./app/
+
+
+CMD ["python3.13",  "main.py"]

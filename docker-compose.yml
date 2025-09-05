@@ -1,0 +1,11 @@
+version: '3.8'
+services:
+  notify_service:
+    #image: '${DOCKER_IMAGE_BACKEND?Variable not set}:${TAG-latest}'
+    build: .
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data # Mount local config directory
+
