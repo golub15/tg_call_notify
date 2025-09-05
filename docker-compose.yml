@@ -8,4 +8,9 @@ services:
       - .env
     volumes:
       - ./data:/app/data # Mount local config directory
+    networks:
+      - app-network
 
+networks:
+  app-network:
+    driver: bridge
