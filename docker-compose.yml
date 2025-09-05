@@ -4,13 +4,14 @@ services:
     #image: '${DOCKER_IMAGE_BACKEND?Variable not set}:${TAG-latest}'
     build: .
     restart: always
+    network_mode: host  # Использует сеть хоста напрямую
     env_file:
       - .env
     volumes:
       - ./data:/app/data # Mount local config directory
-    networks:
-      - app-network
+#    networks:
+#      - app-network
 
-networks:
-  app-network:
-    driver: bridge
+#networks:
+#  app-network:
+#    driver: bridge
