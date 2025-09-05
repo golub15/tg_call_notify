@@ -2,6 +2,7 @@ import asyncio
 import logging
 from pathlib import Path
 
+import ntgcalls
 import pytgcalls.exceptions
 from pydantic import BaseModel
 
@@ -88,6 +89,8 @@ class PyTgService:
             except pytgcalls.exceptions.CallBusy:
                 logger.error(f"Call is busy for chat {chat_id}")
                 # self.call_queue.task_done()
+            except ntgcalls.TelegramServerError:
+                pass
             except asyncio.CancelledError:
                 break
             except Exception as e:
