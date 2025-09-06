@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import logging
 import signal
 
 import nats
@@ -11,6 +12,9 @@ from pydantic import BaseModel
 from app.tg_calls import PyTgService
 from app.tts import generate_speech
 from app.config import settings
+
+
+logging.basicConfig(level=logging.INFO)
 
 tg_call: PyTgService | None = None
 
@@ -59,7 +63,7 @@ async def run():
         # Connect to NATS
         nc = await stack.enter_async_context(
             await nats.connect(
-                servers=[settings.NATS_URI.unicode_string()], tls_handshake_first=True
+                servers=[settings.NATS_URI.unicode_string()], tls_handshake_first=True,
             )
         )
 

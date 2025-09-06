@@ -37,11 +37,14 @@ class PyTgService:
         self.client.add_handler(self.my_handler, filters.stream_end())
 
         self.update_task: asyncio.Task | None = None
-        self.call_queue = asyncio.Queue()
+        self.call_queue = asyncio.Queue(maxsize=20)
+
+        self.mu = asyncio.Lock()
 
     # @call_py.on_update(filters.stream_end())
     async def my_handler(self, client: PyTgCalls, update: Update):
         # await asyncio.sleep(1)
+        logger.info("Stream ended event received for chat %s", update.chat_id)
 
         if update.chat_id in self.current_calls:
             call = self.current_calls[update.chat_id]
@@ -74,8 +77,14 @@ class PyTgService:
             await asyncio.sleep(1)
             chat_id = 0
             try:
+
                 str_chat_id, media_url = await self.call_queue.get()
                 chat_id = await self.client.resolve_chat_id(str_chat_id)
+
+                # if chat_id in self.current_calls:
+                #     logger.info(f"Call already active for chat {chat_id}, waiting...")
+                #     # self.call_queue.task_done()
+                #     continue
 
                 logger.info(f"Starting call for chat {chat_id} with media {media_url}")
 
@@ -108,6 +117,8 @@ class PyTgService:
             del self.current_calls[chat_id]
 
     async def add_call(self, chat_id: str, media_url: Path):
+
+        logger.info("Adding call to queue, %s, %s", chat_id, media_url)
         await self.call_queue.put((chat_id, str(media_url)))
 
     async def __aenter__(self):
