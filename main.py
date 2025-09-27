@@ -6,13 +6,11 @@ import signal
 import nats
 import nats.micro
 
-from nats.aio.msg import Msg
 from pydantic import BaseModel
 
 from app.tg_calls import PyTgService
 from app.tts import generate_speech
 from app.config import settings
-
 
 logging.basicConfig(level=logging.INFO)
 
@@ -29,7 +27,7 @@ class NotificationResponse(BaseModel):
     detail: str | None = None
 
 
-async def echo(req: Msg) -> None:
+async def echo(req: nats.micro.Request) -> None:
     """Echo the request data back to the client."""
 
     try:
@@ -70,11 +68,12 @@ async def run():
         await stack.enter_async_context(tg_call)
 
         # Add the service
-        service = await stack.enter_async_context(
+        service: nats.micro.Service = await stack.enter_async_context(
             await nats.micro.add_service(nc, name="demo_service", version="0.0.1")
         )
 
         group = service.add_group(name="notifications")
+
         # Add an endpoint to the service
         await group.add_endpoint(
             name="call",
@@ -82,19 +81,6 @@ async def run():
         )
         # Wait for the quit event
         await quit_event.wait()
-
-
-# async def main():
-#     # uvloop.install()
-#
-#     await  service.start()
-#
-#     asyncio.create_task(service.listen_tasks())
-#     await generate_speech("Пожар! Хвойная 14, секция 3, этаж 7, МОП")
-#
-#     await service.call_queue.put((1062994592, 'audio.mp3'))
-#
-#     await idle()
 
 
 if __name__ == "__main__":

@@ -77,7 +77,6 @@ class PyTgService:
             await asyncio.sleep(1)
             chat_id = 0
             try:
-
                 str_chat_id, media_url = await self.call_queue.get()
                 chat_id = await self.client.resolve_chat_id(str_chat_id)
 
@@ -117,7 +116,6 @@ class PyTgService:
             del self.current_calls[chat_id]
 
     async def add_call(self, chat_id: str, media_url: Path):
-
         logger.info("Adding call to queue, %s, %s", chat_id, media_url)
         await self.call_queue.put((chat_id, str(media_url)))
 
